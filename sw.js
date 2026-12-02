@@ -2,13 +2,13 @@
 // (ignoreVary: algunos servidores mandan «Vary: Origin» y, si no, la caché no encuentra los JS sin conexión)
 // el resto (JS, CSS, fotos de ejercicios, sonidos) sale de la caché y si no está se descarga y se guarda.
 // La versión la pone scripts/web-post.mjs al compilar: con cada versión nueva se borra la caché anterior.
-const V = 'atlas-1796209297305';
+const V = 'atlas-1796214520334';
 // (0.57.2) «Compartir → Atlas» con la web instalada (Android): el archivo llega por POST a ./share-target (share_target del
 // manifiesto), se deja en esta caché y se abre la app con ?compartido=1, que lo lee (logic/sharedImport.ts)
 const SHARED = 'atlas-compartido';
 self.addEventListener('install', (e) => {
   // la app entera (JS, CSS, fuentes, iconos, sonidos): la lista la pone scripts/web-post.mjs; las fotos de ejercicios, al verlas
-  e.waitUntil(caches.open(V).then((c) => c.addAll(['./', ...["./acorde_calido.mp3","./acorde_calido.wav","./assets/cinzel-latin-600-normal-CH_LB4su.woff","./assets/cinzel-latin-600-normal-Dd5YO2UX.woff2","./assets/cinzel-latin-700-normal-C-gK7hA8.woff","./assets/cinzel-latin-700-normal-Dkw14w9r.woff2","./assets/cinzel-latin-ext-600-normal-BEFdM_VE.woff2","./assets/cinzel-latin-ext-600-normal-BY9Mq9iK.woff","./assets/cinzel-latin-ext-700-normal-C24KFjuG.woff2","./assets/cinzel-latin-ext-700-normal-CORa-yIv.woff","./assets/demo-DwhISh4p.js","./assets/h-back-DhOKyNwq.webp","./assets/h-back-labels-yPpe5SBz.png","./assets/h-front-Dn_QuimD.webp","./assets/h-front-labels-aNz7WHPy.png","./assets/index-BZmN6Ku7.css","./assets/index-C-zcCxLS.js","./assets/m-back-B4P_dFZJ.webp","./assets/m-back-labels-CfLz_hLy.png","./assets/m-front-CYGk6xXD.webp","./assets/m-front-labels-Ciu5eX8X.png","./assets/web-5M6WlPlS.js","./assets/web-BV8vr6ke.js","./assets/web-C8Cfy99d.js","./assets/web-CWaHRP7m.js","./assets/web-Ccfjhl_K.js","./assets/web-Ck4TIWvY.js","./assets/web-DOvzClDb.js","./cristal_doble.mp3","./cristal_doble.wav","./destello.mp3","./destello.wav","./exercises.json","./golpe_tambor.mp3","./golpe_tambor.wav","./gong.ogg","./gong.wav","./gong_bronce.mp3","./gong_bronce.wav","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./logo.png","./madera_seca.mp3","./madera_seca.wav","./manifest.webmanifest","./privacidad.html","./pulso_digital.mp3","./pulso_digital.wav","./toque_retro.mp3","./toque_retro.wav"]])));
+  e.waitUntil(caches.open(V).then((c) => c.addAll(['./', ...["./acorde_calido.mp3","./acorde_calido.wav","./assets/cinzel-latin-600-normal-CH_LB4su.woff","./assets/cinzel-latin-600-normal-Dd5YO2UX.woff2","./assets/cinzel-latin-700-normal-C-gK7hA8.woff","./assets/cinzel-latin-700-normal-Dkw14w9r.woff2","./assets/cinzel-latin-ext-600-normal-BEFdM_VE.woff2","./assets/cinzel-latin-ext-600-normal-BY9Mq9iK.woff","./assets/cinzel-latin-ext-700-normal-C24KFjuG.woff2","./assets/cinzel-latin-ext-700-normal-CORa-yIv.woff","./assets/demo-B6vwlfDQ.js","./assets/h-back-DhOKyNwq.webp","./assets/h-back-labels-yPpe5SBz.png","./assets/h-front-Dn_QuimD.webp","./assets/h-front-labels-aNz7WHPy.png","./assets/index-BZmN6Ku7.css","./assets/index-DiyQMT1c.js","./assets/m-back-B4P_dFZJ.webp","./assets/m-back-labels-CfLz_hLy.png","./assets/m-front-CYGk6xXD.webp","./assets/m-front-labels-Ciu5eX8X.png","./assets/web-BFMplsUu.js","./assets/web-BeUrPtmt.js","./assets/web-C64dM0tB.js","./assets/web-CPgtszKm.js","./assets/web-CcdlbzJF.js","./assets/web-CyYxs4cf.js","./assets/web-Dmxa3HYj.js","./cristal_doble.mp3","./cristal_doble.wav","./destello.mp3","./destello.wav","./exercises.json","./golpe_tambor.mp3","./golpe_tambor.wav","./gong.ogg","./gong.wav","./gong_bronce.mp3","./gong_bronce.wav","./icons/icon-180.png","./icons/icon-192.png","./icons/icon-512.png","./icons/icon-maskable-512.png","./index.html","./logo.png","./madera_seca.mp3","./madera_seca.wav","./manifest.webmanifest","./privacidad.html","./pulso_digital.mp3","./pulso_digital.wav","./toque_retro.mp3","./toque_retro.wav"]])));
   self.skipWaiting();
 });
 self.addEventListener('activate', (e) => {
@@ -22,7 +22,8 @@ self.addEventListener('fetch', (e) => {
         const fd = await r.formData();
         const f = fd.get('file');
         const isFile = f && typeof f !== 'string';
-        const text = isFile ? await f.text() : String(fd.get('text') || '');
+        // sin archivo (un sitio de Google Maps): título, texto y enlace juntos
+        const text = isFile ? await f.text() : ['title', 'text', 'url'].map((k) => String(fd.get(k) || '').trim()).filter((x, i, a) => x && a.indexOf(x) === i).join('\n');
         const c = await caches.open(SHARED);
         await c.put('./__compartido__', new Response(text, { headers: { 'x-name': encodeURIComponent(isFile ? f.name : '') } }));
       } catch (err) { /* se abre la app igualmente */ }
